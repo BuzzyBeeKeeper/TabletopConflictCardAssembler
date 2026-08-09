@@ -9,6 +9,7 @@
     --panel:#ffffff;
     --panel-2:#f2f2ef;
     --line:#dcdcd6;
+    --line-strong:#b8b8b0;
     --line-soft:#e8e8e3;
     --text:#17171a;
     --text-dim:#6b6b6f;
@@ -89,7 +90,7 @@
 
   .col{
     display:flex;flex-direction:column;min-width:0;
-    border-right:1px solid var(--line);
+    border-right:3px solid var(--line-strong);
   }
   .col:last-child{border-right:none;}
   .art-col{width:420px;flex:0 0 420px;}
@@ -296,27 +297,30 @@
   }
   .ability-remove:hover{color:var(--danger);}
 
-  /* ---- TRAIT: a faction/class-level standout, distinct from a regular
-     square ability or circular passive. Uses clip-path to cut the icon box
-     into a diamond while keeping its background-image upright (the image is
-     rendered as a background-image directly on this box, not a child <img>,
-     so rotating the box itself would rotate the photo sideways too). */
-  .ability-card.trait{
+  /* ---- TRAIT: a standalone faction/class-level card, separate from the
+     Abilities list entirely, living in the art column under the icon strip.
+     Uses clip-path both for the diamond icon (keeps a background-image
+     upright — it's rendered as a background-image directly on the icon box,
+     not a child <img>, so rotating the box would rotate the photo sideways)
+     and for the card's own notched top corners, for a banner/scroll feel. */
+  .traits-section{padding:12px;border-top:1px solid var(--line-strong);}
+  #traitsList{display:flex;flex-direction:column;gap:10px;}
+  .trait-card{
+    position:relative;
     background:var(--panel-2);
     border:3px solid var(--accent);
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.5), 0 0 0 1px rgba(232,145,46,.25), 0 6px 20px rgba(232,145,46,.35);
+    border-radius:6px;
+    padding:16px 12px 12px;
+    clip-path:polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.5), 0 0 0 1px rgba(232,145,46,.25), 0 6px 16px rgba(232,145,46,.35);
   }
-  .trait-toggle{
-    position:absolute;top:4px;right:76px;z-index:6;
-    background:var(--panel);border:1.5px solid var(--line);
-    color:var(--text-dim);cursor:pointer;font-size:16px;
-    width:28px;height:28px;display:flex;align-items:center;justify-content:center;
-    border-radius:50%;
+  .trait-remove{
+    position:absolute;top:6px;right:8px;background:none;border:none;
+    color:var(--text-dim);cursor:pointer;font-size:13px;z-index:4;
   }
-  .trait-toggle:hover{border-color:var(--accent);color:var(--accent);}
-  .trait-toggle.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .trait-remove:hover{color:var(--danger);}
   .trait-badge{
-    display:none;position:absolute;top:-11px;left:16px;z-index:3;
+    position:absolute;top:-11px;left:16px;z-index:3;
     background:linear-gradient(90deg, var(--accent) 0%, #d67a1a 100%);
     color:#fff;font-size:9.5px;font-weight:700;
     letter-spacing:.16em;text-transform:uppercase;padding:4px 16px;
@@ -328,17 +332,29 @@
   }
   .trait-badge::before{left:4px;}
   .trait-badge::after{right:4px;}
-  .ability-card.trait .trait-badge:not(:empty){display:block;}
-  .ability-card.trait .ability-top{position:relative;}
-  .ability-card.trait .ability-icon{
-    border-radius:0;width:88px;height:88px;
+  .trait-top{display:flex;align-items:flex-start;gap:10px;}
+  .trait-icon{
+    width:56px;height:56px;flex-shrink:0;background:#000;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    overflow:hidden;color:var(--text-dim);font-size:10px;
     clip-path:polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-    box-shadow:0 0 0 3px var(--accent-dim), 0 0 22px 4px rgba(232,145,46,.55);
+    box-shadow:0 0 0 3px var(--accent-dim), 0 0 16px 3px rgba(232,145,46,.5);
   }
-  .ability-card.trait .ability-name{
+  .trait-headline{flex:1;min-width:0;}
+  .trait-name{
+    font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:15.5px;
     color:#7a4a10;text-shadow:0 1px 0 rgba(255,255,255,.4);
+    outline:none;cursor:text;
   }
-  .ability-card.trait .shape-toggle{display:none;}
+  .trait-desc{
+    font-size:12px;color:var(--text-dim);margin-top:5px;line-height:1.45;
+    outline:none;cursor:text;
+  }
+  .trait-desc:empty:before{content:'trait description...';}
+  .traits-empty{
+    color:var(--text-dim);font-size:11.5px;text-align:center;padding:14px 6px;
+    border:1px dashed var(--line);border-radius:6px;
+  }
 
   .stat-columns{
     display:flex;flex-wrap:nowrap;gap:1px;margin-top:10px;background:#000;
@@ -552,10 +568,11 @@
   #card.exporting .passive-remove,
   #card.exporting .shape-toggle,
   #card.exporting .ultimate-toggle,
-  #card.exporting .trait-toggle,
+  #card.exporting .trait-remove,
   #card.exporting .cost-switch,
   #card.exporting .show-toggle,
   #card.exporting .passives-empty,
+  #card.exporting .traits-empty,
   #card.exporting .art-placeholder{
     display:none !important;
   }
@@ -578,6 +595,7 @@
   }
   #card.exporting .stat-columns{overflow-x:visible;}
   #card.exporting .stat-columns.empty{display:none;}
+  #card.exporting .traits-section.no-traits{display:none;}
   #card.exporting #unitName:empty:before,
   #card.exporting #subtitleText:empty:before,
   #card.exporting .ability-desc:empty:before,
@@ -621,6 +639,10 @@
       <input type="range" id="zoomSlider" min="30" max="600" value="100">
     </div>
     <div class="icon-strip" id="iconStrip"></div>
+    <div class="traits-section" id="traitsSection">
+      <div id="traitsList"></div>
+      <button class="add-btn" id="addTraitBtn">+ Add Trait</button>
+    </div>
   </div>
 
   <!-- MAIN COLUMN -->
@@ -919,6 +941,56 @@ addTile.addEventListener('click', addIconTile);
 iconStrip.appendChild(addTile);
 for(let i=0;i<3;i++) addIconTile();
 
+/* ================= TRAITS (standalone, art column) ================= */
+const traitsList = document.getElementById('traitsList');
+function refreshTraitsEmptyState(){
+  const existingEmpty = traitsList.querySelector('.traits-empty');
+  if(existingEmpty) existingEmpty.remove();
+  const hasTraits = traitsList.querySelectorAll('.trait-card').length > 0;
+  if(!hasTraits){
+    const empty = document.createElement('div');
+    empty.className = 'traits-empty';
+    empty.textContent = 'No traits yet.';
+    traitsList.appendChild(empty);
+  }
+  document.getElementById('traitsSection').classList.toggle('no-traits', !hasTraits);
+}
+function addTraitCard(data){
+  const existingEmpty = traitsList.querySelector('.traits-empty');
+  if(existingEmpty) existingEmpty.remove();
+
+  const card = document.createElement('div');
+  card.className = 'trait-card';
+  card.innerHTML = `
+    <button class="trait-remove">✕</button>
+    <div class="trait-badge" contenteditable spellcheck="false">${data.badge||'Trait'}</div>
+    <div class="trait-top">
+      <div class="trait-icon" title="Double-click to upload"><span>+</span><input type="file" accept="image/*"></div>
+      <div class="trait-headline">
+        <div class="trait-name" contenteditable spellcheck="false">${data.name||''}</div>
+        <div class="trait-desc" contenteditable spellcheck="false">${data.desc||''}</div>
+      </div>
+    </div>
+  `;
+  const iconBox = card.querySelector('.trait-icon');
+  const iconSpan = iconBox.querySelector('span');
+  const traitIconInteractive = attachImageDragZoom(iconBox);
+  makeUploadableDblClick(iconBox, dataUrl=>{
+    traitIconInteractive.setImage(dataUrl);
+    iconSpan.style.display='none';
+  });
+  card.querySelector('.trait-remove').addEventListener('click', ()=>{
+    card.remove();
+    refreshTraitsEmptyState();
+  });
+  traitsList.appendChild(card);
+  refreshTraitsEmptyState();
+}
+document.getElementById('addTraitBtn').addEventListener('click', ()=>{
+  addTraitCard({name:'New Trait', desc:''});
+});
+refreshTraitsEmptyState();
+
 const typeSelect = document.getElementById('typeSelect');
 const typeLabelExport = document.getElementById('typeLabelExport');
 typeSelect.value = 'BATTLECOMMANDER';
@@ -1034,9 +1106,7 @@ function addAbilityCard(data){
   card.className = 'ability-card';
   card.innerHTML = `
     <button class="ability-color-btn" title="Ability color"><input type="color" value="${data.color||'#e8912e'}"></button>
-    <button class="trait-toggle" title="Mark as a faction/class Trait">◆</button>
     <button class="ability-remove">✕</button>
-    <div class="trait-badge" contenteditable spellcheck="false">Trait</div>
     <div class="ability-top">
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;">
         <div class="ability-icon shape-square" title="Double-click to upload"><span>ART</span><input type="file" accept="image/*"></div>
@@ -1067,12 +1137,6 @@ function addAbilityCard(data){
     abilityShapeBtn.textContent = isCircle ? '●' : '■';
   });
   card.querySelector('.ability-remove').addEventListener('click', ()=> card.remove());
-  const traitBtn = card.querySelector('.trait-toggle');
-  traitBtn.addEventListener('click', ()=>{
-    const isTrait = card.classList.toggle('trait');
-    traitBtn.classList.toggle('active', isTrait);
-    abilityIconInteractive.refit();
-  });
 
   const colorInput = card.querySelector('.ability-color-btn input[type=color]');
   const colorBtn = card.querySelector('.ability-color-btn');
