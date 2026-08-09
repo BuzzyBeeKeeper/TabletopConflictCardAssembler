@@ -283,7 +283,7 @@
   .ability-headline{flex:1;min-width:0;}
   .ability-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .ability-name{
-    font-family:Georgia,'Times New Roman',serif;font-size:19.5px;font-weight:700;
+    font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;
     outline:none;cursor:text;
   }
   .ability-tag{
@@ -334,7 +334,7 @@
   .trait-badge::after{right:4px;}
   .trait-top{display:flex;align-items:flex-start;gap:10px;}
   .trait-icon{
-    width:56px;height:56px;flex-shrink:0;background:#000;
+    width:62px;height:62px;flex-shrink:0;background:#000;
     display:flex;align-items:center;justify-content:center;cursor:pointer;
     overflow:hidden;color:var(--text-dim);font-size:10px;
     clip-path:polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
@@ -342,7 +342,7 @@
   }
   .trait-headline{flex:1;min-width:0;}
   .trait-name{
-    font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:15.5px;
+    font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:18px;
     color:#7a4a10;text-shadow:0 1px 0 rgba(255,255,255,.4);
     outline:none;cursor:text;
   }
@@ -357,8 +357,8 @@
   }
 
   .stat-columns{
-    display:flex;flex-wrap:nowrap;gap:1px;margin-top:10px;background:#000;
-    border:1px solid #000;border-radius:4px;overflow-x:auto;overflow-y:hidden;
+    display:flex;flex-wrap:nowrap;gap:1px;margin-top:10px;background:#2a2a28;
+    border-radius:4px;overflow-x:auto;overflow-y:hidden;
   }
   .stat-columns::-webkit-scrollbar{height:6px;}
   .stat-columns::-webkit-scrollbar-track{background:#000;}
@@ -583,18 +583,9 @@
     padding-right:0 !important;
   }
   #card.exporting *{cursor:default !important;}
-  /* Instead of computing an exact pixel width in JS (fragile — one bad
-     measurement and content gets clipped or squeezed), let the browser size
-     the card to fit its own content naturally. width:max-content means the
-     card becomes exactly as wide as it needs to be for every column's
-     content to render at full, unshrunk size — guaranteed correct because
-     it's the browser's own layout engine doing the math, not ours. */
-  #card.exporting{
-    width:max-content !important;
-    max-width:none !important;
-  }
-  #card.exporting .stat-columns{overflow-x:visible;}
   #card.exporting .stat-columns.empty{display:none;}
+  #card.exporting .stat-columns{overflow-x:visible;}
+  #card.exporting .stat-col{flex:1 1 0%;min-width:0;}
   #card.exporting .traits-section.no-traits{display:none;}
   #card.exporting #unitName:empty:before,
   #card.exporting #subtitleText:empty:before,
