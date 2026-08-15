@@ -742,8 +742,12 @@ function makeUploadableDblClick(container, onLoad){
   });
 }
 function attachImageDragZoom(container){
-  const state = {x:0, y:0, scale:1, natW:0, natH:0, dataUrl:null};
-  let dragging = false, moved = false, startX=0, startY=0, baseX=0, baseY=0;
+  // xFrac/yFrac store the pan offset as a fraction of the container's own
+  // width/height rather than raw pixels. That way, when the container resizes
+  // (the art column widening for Squad/Vehicle export sizing, a card growing
+  // taller, etc.), the crop position scales along with it instead of jumping.
+  const state = {xFrac:0, yFrac:0, scale:1, natW:0, natH:0, dataUrl:null};
+  let dragging = false, moved = false, startX=0, startY=0, baseXFrac=0, baseYFrac=0, dragRectW=1, dragRectH=1;
   function apply(){
     if(!state.dataUrl || !state.natW || !state.natH) return;
     const rect = container.getBoundingClientRect();
@@ -752,8 +756,8 @@ function attachImageDragZoom(container){
     const renderedW = state.natW * containScale * state.scale;
     const renderedH = state.natH * containScale * state.scale;
     container.style.backgroundSize = `${renderedW}px ${renderedH}px`;
-    const posX = rect.width / 2 + state.x;
-    const posY = rect.height / 2 + state.y;
+    const posX = rect.width / 2 + state.xFrac * rect.width;
+    const posY = rect.height / 2 + state.yFrac * rect.height;
     container.style.backgroundPosition = `${posX}px ${posY}px`;
   }
   if(typeof ResizeObserver !== 'undefined'){
@@ -764,7 +768,10 @@ function attachImageDragZoom(container){
   container.addEventListener('mousedown', e=>{
     if(!state.dataUrl) return;
     dragging = true; moved = false;
-    startX = e.clientX; startY = e.clientY; baseX = state.x; baseY = state.y;
+    startX = e.clientX; startY = e.clientY;
+    baseXFrac = state.xFrac; baseYFrac = state.yFrac;
+    const rect = container.getBoundingClientRect();
+    dragRectW = rect.width || 1; dragRectH = rect.height || 1;
     container.style.cursor = 'grabbing';
     e.preventDefault();
   });
@@ -772,7 +779,8 @@ function attachImageDragZoom(container){
     if(!dragging) return;
     const dx = e.clientX - startX, dy = e.clientY - startY;
     if(Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
-    state.x = baseX + dx; state.y = baseY + dy;
+    state.xFrac = baseXFrac + dx / dragRectW;
+    state.yFrac = baseYFrac + dy / dragRectH;
     apply();
   });
   window.addEventListener('mouseup', ()=>{
@@ -793,7 +801,7 @@ function attachImageDragZoom(container){
       const probe = new Image();
       probe.onload = ()=>{
         state.dataUrl = dataUrl; state.natW = probe.naturalWidth; state.natH = probe.naturalHeight;
-        state.x = 0; state.y = 0; state.scale = 1;
+        state.xFrac = 0; state.yFrac = 0; state.scale = 1;
         container.style.backgroundImage = `url(${dataUrl})`;
         container.style.backgroundRepeat = 'no-repeat';
         apply();
@@ -801,10 +809,10 @@ function attachImageDragZoom(container){
       probe.src = dataUrl;
     },
     clearImage(){
-      state.dataUrl = null; state.natW = 0; state.natH = 0; state.x = 0; state.y = 0; state.scale = 1;
+      state.dataUrl = null; state.natW = 0; state.natH = 0; state.xFrac = 0; state.yFrac = 0; state.scale = 1;
       container.style.backgroundImage = '';
     },
-    reset(){ state.x = 0; state.y = 0; state.scale = 1; apply(); },
+    reset(){ state.xFrac = 0; state.yFrac = 0; state.scale = 1; apply(); },
     refit(){ apply(); }
   };
 }
@@ -823,8 +831,8 @@ const artRemoveBtn = document.getElementById('artRemoveBtn');
 const artUpload = document.getElementById('artUpload');
 const zoomSlider = document.getElementById('zoomSlider');
 
-let art = {x:0, y:0, scale:1, loaded:false, natW:0, natH:0};
-let dragging = false, dragStartX=0, dragStartY=0, startArtX=0, startArtY=0;
+let art = {xFrac:0, yFrac:0, scale:1, loaded:false, natW:0, natH:0};
+let dragging = false, dragStartX=0, dragStartY=0, startArtXFrac=0, startArtYFrac=0, dragArtRectW=1, dragArtRectH=1;
 
 function updateArtTransform(){
   if(!art.loaded || !art.natW || !art.natH) return;
@@ -834,8 +842,8 @@ function updateArtTransform(){
   const renderedW = art.natW * containScale * art.scale;
   const renderedH = art.natH * containScale * art.scale;
   artFrame.style.backgroundSize = `${renderedW}px ${renderedH}px`;
-  const posX = rect.width / 2 + art.x;
-  const posY = rect.height / 2 + art.y;
+  const posX = rect.width / 2 + art.xFrac * rect.width;
+  const posY = rect.height / 2 + art.yFrac * rect.height;
   artFrame.style.backgroundPosition = `${posX}px ${posY}px`;
 }
 if(typeof ResizeObserver !== 'undefined'){
@@ -845,7 +853,7 @@ if(typeof ResizeObserver !== 'undefined'){
 function loadArtImage(dataUrl){
   const probe = new Image();
   probe.onload = ()=>{
-    art = {x:0, y:0, scale:1, loaded:true, natW:probe.naturalWidth, natH:probe.naturalHeight};
+    art = {xFrac:0, yFrac:0, scale:1, loaded:true, natW:probe.naturalWidth, natH:probe.naturalHeight};
     artFrame.style.backgroundImage = `url(${dataUrl})`;
     artFrame.style.backgroundRepeat = 'no-repeat';
     artPlaceholder.style.display = 'none';
@@ -869,7 +877,7 @@ artRemoveBtn.addEventListener('click', (e)=>{
   artFrame.style.backgroundImage = '';
   artPlaceholder.style.display = 'flex';
   artRemoveBtn.style.display = 'none';
-  art = {x:0, y:0, scale:1, loaded:false, natW:0, natH:0};
+  art = {xFrac:0, yFrac:0, scale:1, loaded:false, natW:0, natH:0};
   artUpload.value = '';
 });
 artFrame.addEventListener('mousedown', e=>{
@@ -877,12 +885,14 @@ artFrame.addEventListener('mousedown', e=>{
   dragging = true;
   artFrame.classList.add('dragging');
   dragStartX = e.clientX; dragStartY = e.clientY;
-  startArtX = art.x; startArtY = art.y;
+  startArtXFrac = art.xFrac; startArtYFrac = art.yFrac;
+  const rect = artFrame.getBoundingClientRect();
+  dragArtRectW = rect.width || 1; dragArtRectH = rect.height || 1;
 });
 window.addEventListener('mousemove', e=>{
   if(!dragging) return;
-  art.x = startArtX + (e.clientX - dragStartX);
-  art.y = startArtY + (e.clientY - dragStartY);
+  art.xFrac = startArtXFrac + (e.clientX - dragStartX) / dragArtRectW;
+  art.yFrac = startArtYFrac + (e.clientY - dragStartY) / dragArtRectH;
   updateArtTransform();
 });
 window.addEventListener('mouseup', ()=>{
